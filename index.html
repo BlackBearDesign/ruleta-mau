@@ -83,6 +83,22 @@ h3 small{font-size:1.2rem;color:var(--cyan);margin-left:10px}
 .adm td,.adm th{padding:4px 8px;border-bottom:1px solid #3df2ff33;text-align:left}
 .adm .ok{color:var(--cyan)}
 .adm small{opacity:.7}
+
+#intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;text-align:center;padding:24px;
+  background:radial-gradient(ellipse at 50% 30%,#123bbd88,transparent 65%),var(--abyss)}
+#intro.hide{display:none}
+#intro h2{font-family:var(--display);font-style:normal;font-weight:400;font-size:clamp(3rem,13vw,7rem);line-height:.9;
+  transform:skewX(-8deg);text-shadow:6px 6px 0 var(--blue);margin:14px 0 22px}
+#intro h2 em{font-style:normal;color:var(--cyan)}
+#intro .btn{font-size:1.8rem;padding:8px 38px}
+#intro p{opacity:.7;margin-top:18px}
+#music{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;width:200px;
+  background:var(--abyss);border:2px solid var(--cyan);box-shadow:0 0 18px #3df2ff44}
+#music iframe{display:block;width:200px;height:113px;pointer-events:none}
+#mus{width:100%;border:0;border-top:2px solid var(--cyan);background:var(--navy);color:var(--cyan);padding:5px;
+  font-family:var(--display);font-style:normal;font-size:1.1rem;letter-spacing:.08em;cursor:pointer}
+#mus:hover{background:var(--cyan);color:var(--abyss)}
+@media(max-width:560px){#music{width:150px}#music iframe{width:150px;height:85px}}
 footer{margin-top:50px;opacity:.5;font-size:.95rem}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -138,6 +154,17 @@ footer{margin-top:50px;opacity:.5;font-size:.95rem}
 
   <footer>Tus tiradas se guardan en este navegador. No borres los datos del sitio.</footer>
 </main>
+
+
+<div id="intro">
+  <div>
+    <div class="tag"><span>HORA OSCURA</span></div>
+    <h2>¡Feliz<br>cumpleaños,<br><em>Mau!</em></h2>
+    <button class="btn" id="enter"><span>ENTRAR</span></button>
+    <p>Con música. Sube el volumen.</p>
+  </div>
+</div>
+<div id="music"><div id="ytp"></div><button id="mus">♪ PAUSAR</button></div>
 
 <script>
 /* ====== CONFIGURA AQUÍ ====== */
@@ -310,6 +337,35 @@ addEventListener("hashchange", checkHash);
 
 $("spin").addEventListener("click", spin);
 drawWheel(); renderGrid(); tick(); checkHash(); setInterval(tick, 1000);
+
+/* ---------- Música (YouTube) ---------- */
+const YT_ID = "OnKRGb-vi-s";
+let yt = null, ytReady = false, wantPlay = false;
+const tagYT = document.createElement("script");
+tagYT.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(tagYT);
+function syncMus(){
+  const playing = ytReady && yt.getPlayerState && yt.getPlayerState() === 1;
+  $("mus").textContent = playing ? "♪ PAUSAR" : "♪ MÚSICA";
+}
+window.onYouTubeIframeAPIReady = () => {
+  yt = new YT.Player("ytp", {
+    width:"200", height:"113", videoId:YT_ID,
+    playerVars:{ playsinline:1, rel:0, controls:0, disablekb:1, modestbranding:1 },
+    events:{
+      onReady:()=>{ ytReady = true; if(wantPlay){ yt.unMute(); yt.setVolume(70); yt.playVideo(); } },
+      onStateChange:e=>{ if(e.data === YT.PlayerState.ENDED){ yt.seekTo(0); yt.playVideo(); } syncMus(); },
+      onError:()=>{ $("mus").textContent = "♪ NO DISPONIBLE"; }
+    }
+  });
+};
+$("enter").addEventListener("click", ()=>{
+  $("intro").classList.add("hide"); wantPlay = true;
+  if(ytReady){ yt.unMute(); yt.setVolume(70); yt.playVideo(); }
+});
+$("mus").addEventListener("click", ()=>{
+  if(!ytReady) return;
+  if(yt.getPlayerState() === 1){ yt.pauseVideo(); } else { yt.unMute(); yt.playVideo(); }
+});
 </script>
 </body>
 </html>
