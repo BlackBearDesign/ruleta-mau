@@ -142,23 +142,23 @@ footer{margin-top:50px;opacity:.5;font-size:.95rem}
 <script>
 /* ====== CONFIGURA AQUÍ ====== */
 const FILES = [
-  { id:1, name:"Video 1", file:"files/video01.mov" },
-  { id:2, name:"Video 2", file:"files/video02.mp4" },
-  { id:3, name:"Video 3", file:"files/video03.mp4" },
-  { id:4, name:"Video 4", file:"files/video04.mp4" },
-  { id:5, name:"Maxil", file:"files/maxil.mp4" },
-  { id:6, name:"Video 5", file:"files/video05.mp4" },
+  { id:1, name:"Video 1", file:"video01.mov", drive:"1H7iwkS8VG86yFh4ruOQR6rK_2GUQ-kim" },
+  { id:2, name:"Video 2", file:"video02.mp4", drive:"1oWKdm6GdULjZMFAVvUGN023jd4eMHV6X" },
+  { id:3, name:"Video 3", file:"video03.mp4", drive:"1gX24lMZg79dTXgaLr06loaSzsxac6xvb" },
+  { id:4, name:"Video 4", file:"video04.mp4", drive:"1ElGBWuI8GjM6V04LxucK5mTAW3Lt8RBG" },
+  { id:5, name:"Maxil", file:"maxil.mp4", drive:"1jRxmSamAVicFtSJ38GqO8IQub8ACgp6d" },
+  { id:6, name:"Video 5", file:"video05.mp4", drive:"1M33fURLE1T0JP4E2X_80-Ja2-Y0I5iSw" },
   { id:7, name:"Foto 1", file:"files/foto01.jpeg" },
   { id:8, name:"Foto 2", file:"files/foto02.jpeg" },
   { id:9, name:"Foto 3", file:"files/foto03.jpeg" },
   { id:10, name:"Foto 4", file:"files/foto04.jpeg" },
   { id:11, name:"Foto 5", file:"files/foto05.jpeg" },
-  { id:12, name:"Video 6", file:"files/video06.mp4" },
-  { id:13, name:"Video 7", file:"files/video07.mp4" },
+  { id:12, name:"Video 6", file:"video06.mp4", drive:"1QnaCqyaNs1WGRR0ulH-o9HiD5POjInuI" },
+  { id:13, name:"Video 7", file:"video07.mp4", drive:"1eQ3BuISFG4frNgFls2XqnSWNQkFpZJPu" },
   { id:14, name:"Foto 6", file:"files/foto06.jpeg" },
-  { id:15, name:"Video 8", file:"files/video08.mp4" },
-  { id:16, name:"Audio de cumpleaños", file:"files/audio01.m4a" },
-  { id:17, name:"Canción para Mau", file:"files/audio02.mp3" }
+  { id:15, name:"Video 8", file:"video08.mp4", drive:"11GQ3f5f1AsxjlcG3UzsNaMoSVPl54OLq" },
+  { id:16, name:"Audio de cumpleaños", file:"audio01.m4a", drive:"1gY7XpnPTqFf2RcTPzQY-ZMWSn9_xLt8G" },
+  { id:17, name:"Canción para Mau", file:"audio02.mp3", drive:"12e46kpFH6Fi7jfPEeiQIGofogXcIs454" }
 ];
 const START = new Date("2026-12-19T00:00:00-06:00").getTime(); // 19 dic 2026, 12:00 a.m. hora de México (Puebla)
 const HOUR = 60*60*1000;      // 1 tirada por hora
@@ -208,8 +208,10 @@ function drawWheel(){
 const isImg = f => /\.(jpe?g|png|gif|webp|avif)$/i.test(f);
 const ext = f => (f.split(".").pop()||"").toUpperCase();
 function btns(f){
-  return `<a class="btn" href="${f.file}" target="_blank" rel="noopener"><span>VER</span></a>
-          <a class="btn alt" href="${f.file}" download><span>DESCARGAR</span></a>`;
+  const v = f.drive ? `https://drive.google.com/file/d/${f.drive}/view` : f.file;
+  const d = f.drive ? `https://drive.google.com/uc?export=download&id=${f.drive}` : f.file;
+  return `<a class="btn" href="${v}" target="_blank" rel="noopener"><span>VER</span></a>
+          <a class="btn alt" href="${d}" ${f.drive?'target="_blank" rel="noopener"':"download"}><span>DESCARGAR</span></a>`;
 }
 function renderGrid(){
   const g = $("grid"); g.innerHTML = "";
