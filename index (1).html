@@ -73,6 +73,16 @@ h3 small{font-size:1.2rem;color:var(--cyan);margin-left:10px}
   font-family:var(--display);font-style:normal;font-size:1.6rem;color:var(--cyan)}
 .card .nm{line-height:1.1}
 .card .btns .btn{font-size:1rem;padding:3px 12px}
+
+.adm{display:none;margin-top:60px;background:var(--dim);border:2px dashed var(--cyan);padding:18px 20px;font-style:normal}
+.adm.show{display:block}
+.adm h3{font-size:1.8rem}
+.adm input{background:var(--abyss);color:var(--ice);border:2px solid var(--cyan);padding:6px 10px;font:inherit;font-size:1.1rem}
+.adm .row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.adm table{width:100%;border-collapse:collapse;font-size:1rem}
+.adm td,.adm th{padding:4px 8px;border-bottom:1px solid #3df2ff33;text-align:left}
+.adm .ok{color:var(--cyan)}
+.adm small{opacity:.7}
 footer{margin-top:50px;opacity:.5;font-size:.95rem}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -109,14 +119,28 @@ footer{margin-top:50px;opacity:.5;font-size:.95rem}
     <div class="grid" id="grid"></div>
   </section>
 
+
+  <section class="adm" id="adm" aria-label="Panel de administración">
+    <h3>Panel de admin</h3>
+    <div id="admLogin"><input id="admPass" type="password" placeholder="Contraseña"> <button class="btn" id="admGo"><span>ENTRAR</span></button></div>
+    <div id="admBody" style="display:none">
+      <p id="admStatus"></p>
+      <div class="row">
+        <button class="btn" id="aPlus"><span>+1 HORA</span></button>
+        <button class="btn" id="aPlus6"><span>+6 HORAS</span></button>
+        <button class="btn alt" id="aReal"><span>HORA REAL</span></button>
+        <button class="btn alt" id="aReset"><span>BORRAR PROGRESO</span></button>
+      </div>
+      <p><small>Esto solo afecta este navegador (sirve para probar). El inicio real se cambia en el código: constante START.</small></p>
+      <table id="admTable"></table>
+    </div>
+  </section>
+
   <footer>Tus tiradas se guardan en este navegador. No borres los datos del sitio.</footer>
 </main>
 
 <script>
-/* ====== CONFIGURA AQUÍ ======
-   Pon tus archivos en la carpeta /files y agrégalos a esta lista.
-   id: número único (no lo cambies después de publicar)
-   name: lo que se muestra · file: ruta del archivo */
+/* ====== CONFIGURA AQUÍ ====== */
 const FILES = [
   { id:1, name:"Video 1", file:"files/video01.mov" },
   { id:2, name:"Video 2", file:"files/video02.mp4" },
@@ -136,8 +160,10 @@ const FILES = [
   { id:16, name:"Audio de cumpleaños", file:"files/audio01.m4a" },
   { id:17, name:"Canción para Mau", file:"files/audio02.mp3" }
 ];
-const HOUR = 60*60*1000;      // 1 tirada cada hora (cambia para probar: 10*1000)
-const KEY = "ruleta-mau-v1";
+const START = new Date("2026-12-19T00:00:00-06:00").getTime(); // 19 dic 2026, 12:00 a.m. hora de México (Puebla)
+const HOUR = 60*60*1000;      // 1 tirada por hora
+const ADMIN_PASS = "admin1219"; // cámbiala
+const KEY = "ruleta-mau-v2", AKEY = "ruleta-mau-admin";
 /* ============================= */
 
 const $ = id => document.getElementById(id);
@@ -145,32 +171,35 @@ const canvas = $("wheel"), ctx = canvas.getContext("2d");
 const N = FILES.length;
 let spinning = false, rot = 0;
 
-function load(){
-  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.start) return s; }catch(e){}
-  return { start: Date.now(), used: 0, unlocked: [] };
-}
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
-let state = load(); save();
+function ld(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v || d; }catch(e){ return d; } }
+function sv(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+let state = ld(KEY, { used:0, unlocked:[] });
+let adm = ld(AKEY, { offset:0 });
+const now = () => Date.now() + (adm.offset||0);
 
 const byId = id => FILES.find(f => f.id === id);
 const remaining = () => FILES.filter(f => !state.unlocked.includes(f.id));
-function earned(){ return Math.floor((Date.now()-state.start)/HOUR) + 1; }
-function available(){ return Math.max(0, Math.min(earned()-state.used, remaining().length)); }
+const earned = () => now() < START ? 0 : Math.floor((now()-START)/HOUR) + 1;
+const available = () => Math.max(0, Math.min(earned()-state.used, remaining().length));
 
 function drawWheel(){
-  const W = canvas.width, c = W/2, r = c-6, seg = 2*Math.PI/N;
+  const W = canvas.width, c = W/2, r = c-6;
+  const pool = remaining(), n = pool.length;
   ctx.clearRect(0,0,W,W);
-  for(let i=0;i<N;i++){
-    const done = state.unlocked.includes(FILES[i].id);
+  if(n === 0){
+    ctx.beginPath(); ctx.arc(c,c,r,0,2*Math.PI); ctx.fillStyle="#050c30"; ctx.fill();
+    ctx.strokeStyle="#3df2ff"; ctx.lineWidth=6; ctx.stroke();
+    return;
+  }
+  const seg = 2*Math.PI/n;
+  for(let i=0;i<n;i++){
     ctx.beginPath(); ctx.moveTo(c,c); ctx.arc(c,c,r,i*seg,(i+1)*seg); ctx.closePath();
-    ctx.fillStyle = done ? "#050c30" : (i%2 ? "#1648e8" : "#0b2a9c");
-    ctx.fill();
+    ctx.fillStyle = i%2 ? "#1648e8" : "#0b2a9c"; ctx.fill();
     ctx.strokeStyle = "#3df2ff"; ctx.lineWidth = 3; ctx.stroke();
     ctx.save(); ctx.translate(c,c); ctx.rotate((i+.5)*seg);
     ctx.textAlign = "right"; ctx.textBaseline = "middle";
-    ctx.font = "italic 800 " + Math.max(34, Math.min(70, 520/N)) + "px 'Bebas Neue',Impact,sans-serif";
-    ctx.fillStyle = done ? "#3df2ff55" : "#e6fbff";
-    ctx.fillText(done ? "✓" : String(i+1), r-34, 0);
+    ctx.font = "italic 800 " + Math.max(34, Math.min(70, 520/n)) + "px 'Bebas Neue',Impact,sans-serif";
+    ctx.fillStyle = "#e6fbff"; ctx.fillText(String(pool[i].id), r-34, 0);
     ctx.restore();
   }
   ctx.beginPath(); ctx.arc(c,c,r,0,2*Math.PI); ctx.strokeStyle="#e6fbff"; ctx.lineWidth=6; ctx.stroke();
@@ -178,7 +207,6 @@ function drawWheel(){
 
 const isImg = f => /\.(jpe?g|png|gif|webp|avif)$/i.test(f);
 const ext = f => (f.split(".").pop()||"").toUpperCase();
-
 function btns(f){
   return `<a class="btn" href="${f.file}" target="_blank" rel="noopener"><span>VER</span></a>
           <a class="btn alt" href="${f.file}" download><span>DESCARGAR</span></a>`;
@@ -200,35 +228,39 @@ function renderGrid(){
 }
 
 const pad = n => String(n).padStart(2,"0");
+const hms = s => pad(Math.floor(s/3600))+":"+pad(Math.floor(s%3600/60))+":"+pad(s%60);
 function tick(){
   const left = remaining().length, a = available();
   $("avail").textContent = a;
   $("spin").disabled = spinning || a < 1;
-  if(left === 0){
+  if(now() < START){
+    $("nextLabel").textContent = "La Hora Oscura empieza en";
+    $("timer").textContent = hms(Math.ceil((START-now())/1000));
+    if(!spinning) $("msg").textContent = "Vuelve el 19 de diciembre a las 12:00 a. m.";
+  } else if(left === 0){
     $("nextLabel").textContent = "Colección"; $("timer").textContent = "COMPLETA";
-    $("msg").textContent = "Desbloqueaste todo. Feliz cumpleaños, Mau.";
-    return;
+    if(!spinning) $("msg").textContent = "Desbloqueaste todo. Feliz cumpleaños, Mau.";
+  } else {
+    const ms = HOUR - ((now()-START) % HOUR);
+    $("nextLabel").textContent = "Próxima tirada en";
+    $("timer").textContent = hms(Math.ceil(ms/1000));
+    if(!spinning) $("msg").textContent = a>0 ? "¡Tienes tirada! Dale al botón." : "Vuelve cuando termine el reloj.";
   }
-  const ms = HOUR - ((Date.now()-state.start) % HOUR);
-  const s = Math.ceil(ms/1000);
-  $("nextLabel").textContent = "Próxima tirada en";
-  $("timer").textContent = pad(Math.floor(s/3600))+":"+pad(Math.floor(s%3600/60))+":"+pad(s%60);
-  if(!spinning) $("msg").textContent = a>0 ? "¡Tienes tirada! Dale al botón." : "Vuelve cuando termine el reloj.";
+  if(admOpen) renderAdmin();
 }
 
 function spin(){
   if(spinning || available()<1) return;
-  const pool = remaining();
-  const win = pool[Math.floor(Math.random()*pool.length)];     // se elige antes de girar
-  const idx = FILES.indexOf(win), seg = 360/N, center = (idx+.5)*seg;
+  const pool = remaining(), n = pool.length;
+  const idx = Math.floor(Math.random()*n), win = pool[idx];   // se elige antes de girar
+  const seg = 360/n, center = (idx+.5)*seg;
   const desired = (((270-center)%360)+360)%360;
-  const delta = (((desired-(rot%360))+360)%360) + 360*6;
-  rot += delta;
-  state.used++; state.unlocked.push(win.id); save();           // se guarda ya: refrescar no sirve para repetir
+  rot = (((desired-(rot%360))+360)%360) + 360*6 + rot;
+  state.used++; state.unlocked.push(win.id); sv(KEY, state);  // se guarda ya: refrescar no sirve para repetir
   spinning = true; $("spin").disabled = true; $("result").classList.remove("show");
   $("msg").textContent = "Girando...";
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  canvas.style.transition = `transform ${reduce?0.6:5}s cubic-bezier(.12,.7,.1,1)`;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, dur = reduce?0.6:5;
+  canvas.style.transition = `transform ${dur}s cubic-bezier(.12,.7,.1,1)`;
   canvas.style.transform = `rotate(${rot}deg)`;
   setTimeout(()=>{
     spinning = false;
@@ -236,12 +268,46 @@ function spin(){
     $("rBtns").innerHTML = btns(win);
     $("result").classList.add("show");
     $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
+    canvas.style.transition = "none"; rot = 0; canvas.style.transform = "rotate(0deg)";
     drawWheel(); renderGrid(); tick();
-  }, (reduce?0.6:5)*1000 + 150);
+  }, dur*1000 + 150);
 }
 
+/* ---------- Panel admin (#admin) ---------- */
+let admOpen = false;
+const fmt = t => new Date(t).toLocaleString("es-MX",{timeZone:"America/Mexico_City",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+function renderAdmin(){
+  $("admStatus").innerHTML = `Hora simulada: <b>${fmt(now())}</b>${adm.offset?" (adelantada)":" (real)"}<br>
+    Inicio: <b>${fmt(START)}</b> · Ganadas: <b>${earned()}</b> · Usadas: <b>${state.used}</b> · Disponibles: <b>${available()}</b>`;
+  let h = "<tr><th>#</th><th>Se abre</th><th>Tu tirada</th></tr>";
+  for(let i=0;i<N;i++){
+    const f = state.unlocked[i] ? byId(state.unlocked[i]) : null;
+    const open = now() >= START + i*HOUR;
+    h += `<tr><td>${i+1}</td><td class="${open?"ok":""}">${fmt(START+i*HOUR)}${open?" ✓":""}</td><td>${f?f.name:"—"}</td></tr>`;
+  }
+  $("admTable").innerHTML = h;
+}
+function checkHash(){
+  const on = location.hash === "#admin";
+  $("adm").classList.toggle("show", on);
+  if(on) $("adm").scrollIntoView({block:"nearest"});
+}
+$("admGo").addEventListener("click", ()=>{
+  if($("admPass").value === ADMIN_PASS){
+    $("admLogin").style.display="none"; $("admBody").style.display="block"; admOpen = true; renderAdmin();
+  } else { $("admPass").value = ""; $("admPass").placeholder = "Contraseña incorrecta"; }
+});
+$("aPlus").onclick  = ()=>{ adm.offset += HOUR;   sv(AKEY, adm); tick(); };
+$("aPlus6").onclick = ()=>{ adm.offset += 6*HOUR; sv(AKEY, adm); tick(); };
+$("aReal").onclick  = ()=>{ adm.offset = 0; sv(AKEY, adm); tick(); };
+$("aReset").onclick = ()=>{
+  state = { used:0, unlocked:[] }; sv(KEY, state);
+  $("result").classList.remove("show"); drawWheel(); renderGrid(); tick();
+};
+addEventListener("hashchange", checkHash);
+
 $("spin").addEventListener("click", spin);
-drawWheel(); renderGrid(); tick(); setInterval(tick, 1000);
+drawWheel(); renderGrid(); tick(); checkHash(); setInterval(tick, 1000);
 </script>
 </body>
 </html>
