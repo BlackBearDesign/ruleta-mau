@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Hora Oscura · Feliz cumpleaños Mau</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:ital,wght@1,600;1,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --abyss:#020a2b; --navy:#071a5e; --blue:#1648e8; --cyan:#3df2ff; --ice:#e6fbff; --dim:#0a1238;
+  --display:'Bebas Neue','Impact',sans-serif; --body:'Barlow Condensed','Arial Narrow',sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{
+  background:
+    radial-gradient(ellipse at 50% -10%,#123bbd55,transparent 60%),
+    repeating-linear-gradient(115deg,transparent 0 38px,#3df2ff08 38px 40px),
+    var(--abyss);
+  color:var(--ice); font-family:var(--body); font-style:italic; font-weight:600; font-size:1.15rem;
+  padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);
+}
+main{max-width:980px;margin:0 auto;padding:28px 18px 70px}
+.hero{text-align:left;margin-bottom:26px}
+.tag{display:inline-block;background:var(--cyan);color:var(--abyss);font-family:var(--display);font-style:normal;
+  letter-spacing:.12em;padding:2px 16px;transform:skewX(-14deg);font-size:1.15rem}
+.tag span{display:inline-block;transform:skewX(14deg)}
+h1{font-family:var(--display);font-style:normal;font-weight:400;line-height:.88;letter-spacing:.02em;
+  font-size:clamp(3.4rem,13vw,8rem);margin:12px 0 6px;transform:skewX(-8deg);transform-origin:left;
+  text-shadow:6px 6px 0 var(--blue)}
+h1 em{font-style:normal;color:var(--cyan)}
+.sub{max-width:46ch;opacity:.85}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;margin:30px 0 40px}
+@media(max-width:760px){.panel{grid-template-columns:1fr}}
+.wheelwrap{position:relative;width:min(100%,430px);aspect-ratio:1;margin:0 auto}
+.wheelwrap canvas{width:100%;height:100%;display:block;border-radius:50%;
+  box-shadow:0 0 0 6px var(--abyss),0 0 0 10px var(--cyan),0 0 60px #3df2ff55}
+.pointer{position:absolute;left:50%;top:-14px;width:34px;height:44px;transform:translateX(-50%);z-index:3;
+  background:var(--ice);clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 0 8px var(--cyan))}
+.hub{position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:2;
+  border-radius:50%;border:4px solid var(--cyan);background:var(--abyss);color:var(--ice);cursor:pointer;
+  font-family:var(--display);font-style:normal;font-size:clamp(1.1rem,4vw,1.8rem);letter-spacing:.06em}
+.hub:hover:not(:disabled){background:var(--cyan);color:var(--abyss)}
+.hub:disabled{opacity:.45;cursor:not-allowed;border-color:#3df2ff55}
+:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
+.info{display:grid;gap:14px}
+.box{background:linear-gradient(100deg,var(--navy),var(--dim));border-left:8px solid var(--cyan);
+  padding:14px 20px;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}
+.box small{display:block;opacity:.7;font-size:1rem}
+.box b{font-family:var(--display);font-style:normal;font-weight:400;font-size:2.6rem;letter-spacing:.05em;line-height:1.05;color:var(--cyan)}
+.msg{min-height:1.6em;color:var(--cyan)}
+.result{display:none;background:var(--ice);color:var(--abyss);padding:18px 22px 20px;margin-bottom:34px;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%);border-left:12px solid var(--blue)}
+.result.show{display:block;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.94) skewX(-4deg);opacity:0}}
+.result h2{font-family:var(--display);font-style:normal;font-weight:400;font-size:clamp(1.8rem,6vw,3rem);line-height:1}
+.result p{margin:4px 0 12px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-block;padding:7px 22px;font-family:var(--display);font-style:normal;font-size:1.3rem;letter-spacing:.08em;
+  text-decoration:none;background:var(--blue);color:var(--ice);transform:skewX(-12deg);border:0;cursor:pointer}
+.btn>span{display:inline-block;transform:skewX(12deg)}
+.btn.alt{background:var(--abyss);color:var(--cyan)}
+.btn:hover{background:var(--cyan);color:var(--abyss)}
+h3{font-family:var(--display);font-style:normal;font-weight:400;font-size:2.2rem;letter-spacing:.06em;
+  border-bottom:3px solid var(--cyan);margin-bottom:16px;padding-bottom:2px}
+h3 small{font-size:1.2rem;color:var(--cyan);margin-left:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.card{background:var(--navy);border-top:5px solid var(--cyan);min-height:150px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.card.locked{background:var(--dim);border-top-color:#3df2ff33;align-items:center;justify-content:center;
+  font-family:var(--display);font-style:normal;font-size:2.4rem;color:#3df2ff44}
+.card .thumb{height:92px;background:var(--abyss) center/cover no-repeat;display:grid;place-items:center;
+  font-family:var(--display);font-style:normal;font-size:1.6rem;color:var(--cyan)}
+.card .nm{line-height:1.1}
+.card .btns .btn{font-size:1rem;padding:3px 12px}
+footer{margin-top:50px;opacity:.5;font-size:.95rem}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="tag"><span>HORA OSCURA</span></div>
+    <h1>¡Feliz<br>cumpleaños,<br><em>Mau!</em></h1>
+    <p class="sub">Una tirada por hora. Si no la usas, se guarda. Cada giro desbloquea algo nuevo que nunca se repite.</p>
+  </header>
+
+  <section class="panel" aria-label="Ruleta">
+    <div class="wheelwrap">
+      <div class="pointer"></div>
+      <canvas id="wheel" width="860" height="860" aria-hidden="true"></canvas>
+      <button class="hub" id="spin">GIRAR</button>
+    </div>
+    <div class="info">
+      <div class="box"><small>Tiradas guardadas</small><b id="avail">0</b></div>
+      <div class="box"><small id="nextLabel">Próxima tirada en</small><b id="timer">--:--:--</b></div>
+      <p class="msg" id="msg" role="status"></p>
+    </div>
+  </section>
+
+  <section class="result" id="result" aria-live="polite">
+    <h2 id="rName"></h2>
+    <p>Desbloqueado. Ya quedó guardado abajo.</p>
+    <div class="btns" id="rBtns"></div>
+  </section>
+
+  <section>
+    <h3>Desbloqueados <small id="count"></small></h3>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <footer>Tus tiradas se guardan en este navegador. No borres los datos del sitio.</footer>
+</main>
+
+<script>
+/* ====== CONFIGURA AQUÍ ======
+   Pon tus archivos en la carpeta /files y agrégalos a esta lista.
+   id: número único (no lo cambies después de publicar)
+   name: lo que se muestra · file: ruta del archivo */
+const FILES = [
+  { id:1, name:"Sorpresa 1", file:"files/sorpresa1.jpg" },
+  { id:2, name:"Sorpresa 2", file:"files/sorpresa2.jpg" },
+  { id:3, name:"Sorpresa 3", file:"files/sorpresa3.pdf" },
+  { id:4, name:"Sorpresa 4", file:"files/sorpresa4.mp3" },
+  { id:5, name:"Sorpresa 5", file:"files/sorpresa5.jpg" },
+  { id:6, name:"Sorpresa 6", file:"files/sorpresa6.mp4" },
+  { id:7, name:"Sorpresa 7", file:"files/sorpresa7.jpg" },
+  { id:8, name:"Sorpresa 8", file:"files/sorpresa8.pdf" }
+];
+const HOUR = 60*60*1000;      // 1 tirada cada hora (cambia para probar: 10*1000)
+const KEY = "ruleta-mau-v1";
+/* ============================= */
+
+const $ = id => document.getElementById(id);
+const canvas = $("wheel"), ctx = canvas.getContext("2d");
+const N = FILES.length;
+let spinning = false, rot = 0;
+
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.start) return s; }catch(e){}
+  return { start: Date.now(), used: 0, unlocked: [] };
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+let state = load(); save();
+
+const byId = id => FILES.find(f => f.id === id);
+const remaining = () => FILES.filter(f => !state.unlocked.includes(f.id));
+function earned(){ return Math.floor((Date.now()-state.start)/HOUR) + 1; }
+function available(){ return Math.max(0, Math.min(earned()-state.used, remaining().length)); }
+
+function drawWheel(){
+  const W = canvas.width, c = W/2, r = c-6, seg = 2*Math.PI/N;
+  ctx.clearRect(0,0,W,W);
+  for(let i=0;i<N;i++){
+    const done = state.unlocked.includes(FILES[i].id);
+    ctx.beginPath(); ctx.moveTo(c,c); ctx.arc(c,c,r,i*seg,(i+1)*seg); ctx.closePath();
+    ctx.fillStyle = done ? "#050c30" : (i%2 ? "#1648e8" : "#0b2a9c");
+    ctx.fill();
+    ctx.strokeStyle = "#3df2ff"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.save(); ctx.translate(c,c); ctx.rotate((i+.5)*seg);
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.font = "italic 800 " + Math.max(34, Math.min(70, 520/N)) + "px 'Bebas Neue',Impact,sans-serif";
+    ctx.fillStyle = done ? "#3df2ff55" : "#e6fbff";
+    ctx.fillText(done ? "✓" : String(i+1), r-34, 0);
+    ctx.restore();
+  }
+  ctx.beginPath(); ctx.arc(c,c,r,0,2*Math.PI); ctx.strokeStyle="#e6fbff"; ctx.lineWidth=6; ctx.stroke();
+}
+
+const isImg = f => /\.(jpe?g|png|gif|webp|avif)$/i.test(f);
+const ext = f => (f.split(".").pop()||"").toUpperCase();
+
+function btns(f){
+  return `<a class="btn" href="${f.file}" target="_blank" rel="noopener"><span>VER</span></a>
+          <a class="btn alt" href="${f.file}" download><span>DESCARGAR</span></a>`;
+}
+function renderGrid(){
+  const g = $("grid"); g.innerHTML = "";
+  const items = state.unlocked.map(byId).filter(Boolean);
+  items.slice().reverse().forEach(f=>{
+    const d = document.createElement("div"); d.className = "card";
+    const thumb = isImg(f.file) ? `style="background-image:url('${f.file}')"` : "";
+    d.innerHTML = `<div class="thumb" ${thumb}>${isImg(f.file)?"":ext(f.file)}</div>
+      <div class="nm">${f.name}</div><div class="btns">${btns(f)}</div>`;
+    g.appendChild(d);
+  });
+  for(let i=items.length;i<N;i++){
+    const d = document.createElement("div"); d.className = "card locked"; d.textContent = "???"; g.appendChild(d);
+  }
+  $("count").textContent = items.length + " / " + N;
+}
+
+const pad = n => String(n).padStart(2,"0");
+function tick(){
+  const left = remaining().length, a = available();
+  $("avail").textContent = a;
+  $("spin").disabled = spinning || a < 1;
+  if(left === 0){
+    $("nextLabel").textContent = "Colección"; $("timer").textContent = "COMPLETA";
+    $("msg").textContent = "Desbloqueaste todo. Feliz cumpleaños, Mau.";
+    return;
+  }
+  const ms = HOUR - ((Date.now()-state.start) % HOUR);
+  const s = Math.ceil(ms/1000);
+  $("nextLabel").textContent = "Próxima tirada en";
+  $("timer").textContent = pad(Math.floor(s/3600))+":"+pad(Math.floor(s%3600/60))+":"+pad(s%60);
+  if(!spinning) $("msg").textContent = a>0 ? "¡Tienes tirada! Dale al botón." : "Vuelve cuando termine el reloj.";
+}
+
+function spin(){
+  if(spinning || available()<1) return;
+  const pool = remaining();
+  const win = pool[Math.floor(Math.random()*pool.length)];     // se elige antes de girar
+  const idx = FILES.indexOf(win), seg = 360/N, center = (idx+.5)*seg;
+  const desired = (((270-center)%360)+360)%360;
+  const delta = (((desired-(rot%360))+360)%360) + 360*6;
+  rot += delta;
+  state.used++; state.unlocked.push(win.id); save();           // se guarda ya: refrescar no sirve para repetir
+  spinning = true; $("spin").disabled = true; $("result").classList.remove("show");
+  $("msg").textContent = "Girando...";
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  canvas.style.transition = `transform ${reduce?0.6:5}s cubic-bezier(.12,.7,.1,1)`;
+  canvas.style.transform = `rotate(${rot}deg)`;
+  setTimeout(()=>{
+    spinning = false;
+    $("rName").textContent = win.name;
+    $("rBtns").innerHTML = btns(win);
+    $("result").classList.add("show");
+    $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
+    drawWheel(); renderGrid(); tick();
+  }, (reduce?0.6:5)*1000 + 150);
+}
+
+$("spin").addEventListener("click", spin);
+drawWheel(); renderGrid(); tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>
